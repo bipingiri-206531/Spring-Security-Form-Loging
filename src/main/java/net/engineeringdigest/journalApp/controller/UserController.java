@@ -1,27 +1,36 @@
 package net.engineeringdigest.journalApp.controller;
 
-import net.engineeringdigest.journalApp.model.User;
-import net.engineeringdigest.journalApp.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+
+import net.engineeringdigest.journalApp.dto.UserRegisterRequestDto;
+import net.engineeringdigest.journalApp.dto.UserRegisterResponseDto;
+import net.engineeringdigest.journalApp.service.AuthService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/users")
 public class UserController {
 
-    @Autowired
-    private UserRepository userRepository;
+    private AuthService authService;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @PostMapping("/save")
-    public User saveUser(@RequestBody User user) {
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        return userRepository.save(user);
+    public UserController(AuthService authService) {
+        this.authService = authService;
     }
+
+    @GetMapping("/hello")
+    public String sayHello() {
+        return "Hello";
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<UserRegisterResponseDto> register(@RequestBody UserRegisterRequestDto registerRequestDto) {
+        UserRegisterResponseDto userRegisterResponseDto = authService.register(registerRequestDto);
+        return ResponseEntity.ok(userRegisterResponseDto);
+    }
+
+//    @GetMapping("/token")
+//    public CsrfToken getToken(CsrfToken csrfToken) {
+//        return csrfToken;
+//    }
 }
